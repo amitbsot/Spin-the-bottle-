@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spin & Dare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">S</span><span>SPIN <b>&</b> DARE</span></div>
+      <div class="top-actions"><button id="instructionsBtn" class="ghost-btn">איך משחקים?</button></div>
+    </header>
+
+    <section id="setupScreen" class="screen setup-screen">
+      <div class="eyebrow">THE GAME STARTS HERE</div>
+      <h1>כמה רחוק <span>תעזו ללכת?</span></h1>
+      <p class="subheading">מגדירים משתתפים, בוחרים מצב פתיחה ומתחילים.</p>
+      <div class="setup-panel">
+        <div class="setup-section">
+          <div class="section-heading"><span>01</span><div><h2>מי משחקים?</h2><p>לפחות שני משתתפים</p></div></div>
+          <div class="count-control">
+            <button id="countMinus" aria-label="הפחתת משתתף">−</button>
+            <strong id="playerCount">4</strong>
+            <button id="countPlus" aria-label="הוספת משתתף">+</button>
+          </div>
+          <div id="playersEditor" class="players-editor"></div>
+        </div>
+        <div class="setup-section">
+          <div class="section-heading"><span>02</span><div><h2>מצב פתיחה</h2><p>כל שחקן יוכל להחליף מצב בכל שלב</p></div></div>
+          <div class="level-choice">
+            <button class="level-option selected" data-start-level="chill"><span class="level-emoji">🧊</span><b>CHILL</b><small>קרח</small></button>
+            <button class="level-option" data-start-level="hot"><span class="level-emoji">🔥</span><b>HOT</b><small>אש</small></button>
+          </div>
+          <div class="section-heading mode-heading"><span>03</span><div><h2>איך בוחרים שחקן?</h2><p>אפשר להחליף מצב גם במהלך המשחק בהחלקה לצדדים</p></div></div>
+          <div class="mode-choice">
+            <button class="mode-option selected" data-mode="turn"><b>תורות</b><small>לפי סדר המשתתפים</small></button>
+            <button class="mode-option" data-mode="roulette"><b>רולטה</b><small>בחירה אקראית</small></button>
+          </div>
+        </div>
+      </div>
+      <button id="startBtn" class="primary-btn start-btn">מתחילים לשחק <span>←</span></button>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen hidden">
+      <div class="game-topline">
+        <button id="backBtn" class="ghost-btn">← הגדרות</button>
+        <div id="modeBadge" class="mode-badge">תורות</div>
+        <div id="turnCount" class="turn-count">תור 1</div>
+      </div>
+      <div id="playerStrip" class="player-strip"></div>
+      <div class="active-player" id="activePlayer">
+        <div id="activeDot" class="active-dot"></div>
+        <div><small>עכשיו משחק/ת</small><h2 id="activePlayerName">שחקן 1</h2></div>
+        <button id="levelToggle" class="level-toggle chill"><span id="levelIcon">🧊</span><span id="levelText">קרח</span><span class="toggle-arrows">↔</span></button>
+      </div>
+
+      <div id="rouletteArea" class="roulette-area hidden">
+        <div class="wheel-pointer">▼</div>
+        <div id="rouletteWheel" class="roulette-wheel"><div class="wheel-center">SPIN</div></div>
+        <button id="spinBtn" class="primary-btn spin-btn">סובבו את הרולטה</button>
+      </div>
+
+      <div id="choiceArea" class="choice-area">
+        <div class="choice-title">מה בוחרים?</div>
+        <div class="choice-buttons">
+          <button id="truthBtn" class="choice-btn truth-btn"><span>◉</span><b>אמת</b><small>לענות בכנות</small></button>
+          <button id="dareBtn" class="choice-btn dare-btn"><span>⚡</span><b>חובה</b><small>לעמוד באתגר</small></button>
+        </div>
+      </div>
+
+      <div id="cardArea" class="card-area hidden">
+        <div class="card-flip">
+          <div class="card-top"><span id="cardType">אמת</span><span id="cardLevel">🧊 קרח</span></div>
+          <div id="questionText" class="question-text"></div>
+          <div class="card-bottom"><span id="questionCount">קלף 1</span><span>SPIN & DARE</span></div>
+        </div>
+        <div class="card-actions">
+          <button id="skipBtn" class="secondary-btn">דלג/י</button>
+          <button id="completeBtn" class="primary-btn">בוצע ✓</button>
+        </div>
+      </div>
+
+      <div id="forcedDare" class="forced-dare hidden">
+        <div class="force-icon">⚡</div><h2>נגמרו התירוצים.</h2><p>עכשיו חובה!</p>
+        <button id="forceDareBtn" class="primary-btn">חשפו את החובה</button>
+      </div>
+
+      <div id="penaltyArea" class="penalty-area hidden">
+        <div class="penalty-icon">!</div><div class="eyebrow">PENALTY</div>
+        <h2>קיבלת קנס</h2><p>דילגת 3 פעמים. הגיע הזמן לאתגר.</p>
+        <div id="penaltyText" class="penalty-text"></div>
+        <div class="card-actions"><button id="penaltySkipBtn" class="secondary-btn">לא מבצע/ת</button><button id="penaltyDoneBtn" class="primary-btn">בוצע ✓</button></div>
+      </div>
+      <div id="duelArea" class="duel-area hidden">
+        <div class="eyebrow">SPECIAL ROUND</div><h2>דו־קרב חובה</h2>
+        <div class="duel-rules"><p>שני מתמודדים – משימה אחת!</p><p>הראשון שמבצע את המשימה ומכריז על עצמו מנצח.</p><p>המפסיד חייב לבצע חובה שהמנצח קובע.</p></div>
+        <div id="duelNames" class="duel-names"></div>
+        <div id="duelTask" class="duel-task"></div>
+        <div class="duel-winner-buttons" id="duelWinnerButtons"></div>
+      </div>
+      <div id="championOverlay" class="champion-overlay hidden">
+        <div class="confetti">✦　✧　✦　✧　✦</div><div class="champion-kicker">THE CHAMPION</div>
+        <h2>האלוף/ה!</h2><div id="championName" class="champion-name"></div>
+        <p>המנצח/ת קובע/ת את החובה של המפסיד/ה.</p>
+        <button id="finishDuelBtn" class="primary-btn">ממשיכים</button>
+      </div>
+      <div class="swipe-hint">החליקו ימינה או שמאלה כדי לעבור בין תורות לרולטה</div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-box"><button id="closeModal" class="modal-close">×</button><div class="eyebrow">SPIN & DARE</div><h2 id="modalTitle">איך משחקים?</h2><div id="modalBody" class="modal-body"></div></div>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
