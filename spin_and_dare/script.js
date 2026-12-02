@@ -364,7 +364,7 @@ function getDeck(p,type){
   }
   return pool;
 }
-function drawQuestion(type){if(state.busy||state.currentCard)return;const p=active();if(type==="truth"&&p.truthStreak>=6){panel("forcedDare");return;}const pool=getDeck(p,type);if(!pool.length)return;const x=pool[Math.floor(Math.random()*pool.length)];state.currentCard={type:type,question:x.q,level:x.level};p.shownCount++;$("cardType").textContent=type==="truth"?"אמת":"חובה";$("cardLevel").textContent=x.level==="hot"?"🔥 אש":"🧊 קרח";$("questionText").textContent=x.q;$("questionCount").textContent="קלף "+p.shownCount;state.cardStarted=true;panel("cardArea");$("cardArea").classList.remove("hidden");$("cardArea").classList.add("card-visible");}
+function drawQuestion(type){if(state.busy||state.currentCard)return;const p=active();if(type==="truth"&&p.truthStreak>=6){panel("forcedDare");return;}const pool=getDeck(p,type);if(!pool.length)return;const x=pool[Math.floor(Math.random()*pool.length)];state.currentCard={type:type,question:x.q,level:x.level};p.shownCount++;$("cardType").textContent=type==="truth"?"אמת":"חובה";$("cardLevel").textContent=x.level==="hot"?"🔥 אש":"🧊 קרח";$("questionText").textContent=type==="dare"?formatDareForGroup(x.q):x.q;$("questionCount").textContent="קלף "+p.shownCount;state.cardStarted=true;panel("cardArea");$("cardArea").classList.remove("hidden");$("cardArea").classList.add("card-visible");}
 $("truthBtn").onclick=()=>drawQuestion("truth");$("dareBtn").onclick=()=>drawQuestion("dare");$("forceDareBtn").onclick=()=>drawQuestion("dare");
 function clearCard(){state.currentCard=null;$("questionText").textContent="";$("cardArea").classList.remove("card-visible");$("cardArea").classList.add("hidden");}
 function nextAction(){if(state.mode==="turn"){state.fixedCursor=(state.fixedCursor+1)%state.players.length;state.current=state.fixedCursor;showTurnAnnouncement(active().name);}state.turnNumber++;state.rouletteChosen=false;panel("choiceArea");if(state.cardStarted)$("cardArea").classList.remove("hidden");renderGame();}
@@ -390,7 +390,7 @@ $("skipBtn").onclick=()=>{
   p.shownCount++;
   $("cardType").textContent=old.type==="truth"?"אמת":"חובה";
   $("cardLevel").textContent=next.level==="hot"?"🔥 אש":"🧊 קרח";
-  $("questionText").textContent=next.q;
+  $("questionText").textContent=old.type==="dare"?formatDareForGroup(next.q):next.q;
   $("questionCount").textContent="קלף "+p.shownCount;
   $("cardArea").classList.add("card-visible");
 };
