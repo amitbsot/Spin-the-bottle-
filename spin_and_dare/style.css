@@ -89,3 +89,32 @@ button:disabled{opacity:.5;cursor:wait;transform:none!important}
 .terms-link{border:0;background:none;color:#b7a8ff;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;padding:4px}
 .terms-link:hover{color:#fff}
 @media(max-width:480px){.terms-consent{gap:5px;flex-direction:column}}
+
+/* Card placement and in-card controls */
+#cardArea{order:0;margin:0 0 18px}
+#rouletteArea{order:1}
+#choiceArea{order:2}
+#forcedDare,#duelArea{order:3}
+.game-screen{display:flex;flex-direction:column}
+.card-area{padding:12px;min-height:0;box-shadow:0 12px 34px #0003}
+.card-flip{min-height:0;padding:18px 20px 10px;border-radius:16px}
+.question-text{min-height:92px;padding:18px 4px;font-size:clamp(20px,3.8vw,28px)}
+.card-bottom{margin-top:5px}
+.card-actions{justify-content:flex-end;gap:8px;margin-top:10px;min-height:0}
+.card-actions button{flex:0 0 auto;padding:7px 14px;border-radius:10px;font-size:12px;min-width:76px}
+.card-actions .secondary-btn{background:transparent;border-color:#ffffff20;color:#bfc4d9;box-shadow:none}
+.card-actions .primary-btn{box-shadow:none}
+.game-screen.roulette-mode #cardArea{background:rgba(25,29,53,.48);border-color:#ffffff30;backdrop-filter:blur(12px);box-shadow:0 10px 35px #0002}
+.game-screen.roulette-mode #cardArea .card-flip{background:rgba(22,26,47,.36);border-color:#ffffff20}
+.game-screen.roulette-mode #cardArea:not(.card-visible){display:none!important}
+.game-screen.roulette-mode #rouletteArea{order:1}
+.game-screen.roulette-mode #cardArea{order:0}
+.game-screen.roulette-mode #choiceArea{order:2}
+@media(max-width:700px){
+ #cardArea{margin-bottom:12px}
+ .card-area{padding:9px}
+ .card-flip{padding:15px 14px 8px}
+ .question-text{min-height:78px;padding:13px 2px;font-size:21px}
+ .card-actions{margin-top:8px}
+ .card-actions button{padding:7px 12px;min-width:70px;font-size:11px}
+}
