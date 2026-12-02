@@ -39,7 +39,7 @@ $("spinBtn").onclick=()=>{if(state.busy||state.mode!=="roulette")return;state.bu
 function getDeck(p,type){const levels=p.level==="hot"?["hot","chill"]:["chill"];let pool=[];levels.forEach(l=>{const all=unique(type==="truth"?truthList:dareList),done=p.completed[type][l],skip=p.skipped[type][l];pool.push(...all.filter(q=>!done.includes(q)&&!skip.includes(q)).map(q=>({q:q,level:l})));});if(p.level==="hot"&&pool.length){const hot=pool.filter(x=>x.level==="hot"),chill=pool.filter(x=>x.level==="chill");if(hot.length&&chill.length&&Math.random()<.25)return chill;if(hot.length)return hot;}if(pool.length)return pool;const l=p.level;p.completed[type][l]=[];return unique(type==="truth"?truthList:dareList).map(q=>({q:q,level:l}));}
 function drawQuestion(type){if(state.busy||state.currentCard)return;const p=active();if(type==="truth"&&p.truthStreak>=6){panel("forcedDare");return;}const pool=getDeck(p,type);if(!pool.length)return;const x=pool[Math.floor(Math.random()*pool.length)];state.currentCard={type:type,question:x.q,level:x.level};p.shownCount++;$("cardType").textContent=type==="truth"?"אמת":"חובה";$("cardLevel").textContent=x.level==="hot"?"🔥 אש":"🧊 קרח";$("questionText").textContent=x.q;$("questionCount").textContent="קלף "+p.shownCount;if(state.mode==="roulette"){$("rouletteOverlay").innerHTML="<strong>"+esc(p.name)+"</strong><small>נבחר/ה לשחק עכשיו</small>";$("rouletteOverlay").classList.remove("hidden");}else $("rouletteOverlay").classList.add("hidden");state.cardStarted=true;panel("choiceArea");$("cardArea").classList.remove("hidden");$("cardArea").classList.add("card-visible");}
 $("truthBtn").onclick=()=>drawQuestion("truth");$("dareBtn").onclick=()=>drawQuestion("dare");$("forceDareBtn").onclick=()=>drawQuestion("dare");
-function clearCard(){state.currentCard=null;$("questionText").textContent="";$("cardArea").classList.remove("card-visible");if(state.mode==="roulette"&&state.rouletteChosen){$("rouletteOverlay").innerHTML="<strong>"+esc(active().name)+"</strong><small>נבחר/ה לשחק עכשיו</small>";$("rouletteOverlay").classList.remove("hidden");}}
+function clearCard(){state.currentCard=null;$("questionText").textContent="";$("cardArea").classList.remove("card-visible");$("cardArea").classList.add("hidden");if(state.mode==="roulette"&&state.rouletteChosen){$("rouletteOverlay").innerHTML="<strong>"+esc(active().name)+"</strong><small>נבחר/ה לשחק עכשיו</small>";$("rouletteOverlay").classList.remove("hidden");}}
 function nextAction(){if(state.mode==="turn"){state.fixedCursor=(state.fixedCursor+1)%state.players.length;state.current=state.fixedCursor;}state.turnNumber++;state.rouletteChosen=false;panel("choiceArea");if(state.cardStarted)$("cardArea").classList.remove("hidden");renderGame();}
 function finishCard(done){if(state.busy||!state.currentCard)return;const p=active(),c=state.currentCard,arr=p.completed[c.type][c.level],sk=p.skipped[c.type][c.level];if(done){if(!arr.includes(c.question))arr.push(c.question);const i=sk.indexOf(c.question);if(i>=0)sk.splice(i,1);if(c.type==="truth")p.truthStreak++;else{p.truthStreak=0;if(c.level==="chill")p.chillDareStreak++;else p.chillDareStreak=0;p.completedDares++;p.duelProgress++;checkDuel(p);}}else{if(!sk.includes(c.question))sk.push(c.question);p.skips++;if(c.type==="dare")p.chillDareStreak=0;}clearCard();if(!done&&p.skips>=3){showPenalty();return;}if(done&&c.type==="truth"&&p.truthStreak>=6){panel("forcedDare");return;}if(done&&c.type==="dare"&&c.level==="chill"&&p.chillDareStreak>=10){p.chillDareStreak=0;showHotOffer();return;}if(state.duelPending){startDuel();return;}nextAction();}
 $("completeBtn").onclick=()=>finishCard(true);
@@ -50,12 +50,12 @@ $("skipBtn").onclick=()=>{
   if(!skipped.includes(old.question))skipped.push(old.question);
   p.skips++;
   if(old.type==="dare")p.chillDareStreak=0;
-  if(p.skips>=3){showPenalty();return;}
+  if(p.skips>=3){state.currentCard=null;$("cardArea").classList.remove("card-visible");showPenalty();return;}
   const pool=getDeck(p,old.type).filter(item=>item.q!==old.question);
   if(!pool.length){
     $("questionText").textContent="אין כרגע מטלה אחרת במאגר הזה.";
     state.currentCard=null;
-    $("cardArea").classList.remove("card-visible");
+    $("cardArea").classList.remove("card-visible");$("cardArea").classList.add("hidden");
     return;
   }
   const next=pool[Math.floor(Math.random()*pool.length)];
