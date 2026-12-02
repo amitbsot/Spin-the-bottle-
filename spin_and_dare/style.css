@@ -138,3 +138,7 @@ button:disabled{opacity:.5;cursor:wait;transform:none!important}
 .game-screen.roulette-mode #choiceArea{order:2}
 .game-screen.roulette-mode #rouletteWheel{transform-origin:50% 50%}
 @media(max-width:700px){.turn-announcement{top:16%;padding:15px 24px}.game-screen.roulette-mode #cardArea{width:min(91%,390px);top:48%}}
+
+/* Keep the roulette pointer visible while placing the selected name above it. */
+.roulette-overlay{z-index:3}
+.roulette-overlay strong{z-index:4}
