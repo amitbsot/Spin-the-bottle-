@@ -45,7 +45,7 @@
         </div>
       </div>
       <button id="startBtn" class="primary-btn start-btn">מתחילים לשחק <span>←</span></button>
-      <div class="terms-consent"><label><input id="termsAccepted" type="checkbox" checked> <span>אני מאשר/ת את תקנון המשחק</span></label><button id="termsLink" type="button" class="terms-link">לקריאת התקנון</button></div>
+      <div class="terms-consent"><label><input id="termsAccepted" type="checkbox"> <span>אני מאשר/ת את תקנון המשחק</span></label><button id="termsLink" type="button" class="terms-link">לקריאת התקנון</button></div>
     </section>
 
     <section id="gameScreen" class="screen game-screen hidden">
@@ -62,6 +62,22 @@
         <button id="levelToggle" class="level-toggle chill" aria-label="החלפת מצב קרח או אש"><span id="levelIcon">🧊</span><span id="levelText">קרח</span><span class="toggle-arrows">↔</span></button>
       </div>
 
+      <div id="cardArea" class="card-area hidden">
+        <div class="card-flip">
+          <div class="card-top"><span id="cardType">אמת</span><span id="cardLevel">🧊 קרח</span></div>
+          <div id="questionText" class="question-text"></div>
+          <div class="card-bottom"><span id="questionCount">קלף 1</span><span>SPIN & DARE</span></div>
+        </div>
+<div class="card-actions"><button id="skipBtn" class="secondary-btn" type="button" aria-label="דלג לשאלה אחרת">דלג ↻</button><button id="completeBtn" class="primary-btn" type="button">בוצע ✓</button></div>
+      </div>
+      <div id="penaltyArea" class="penalty-area hidden">
+        <div class="penalty-icon">!</div><div class="eyebrow">PENALTY</div>
+        <h2>קיבלת קנס</h2><p>דילגת 3 פעמים. הגיע הזמן לאתגר.</p>
+        <div id="penaltyText" class="penalty-text"></div>
+        <div class="card-actions"><button id="penaltySkipBtn" class="secondary-btn">לא מבצע/ת</button><button id="penaltyDoneBtn" class="primary-btn">בוצע ✓</button></div>
+      </div>
+      </div>
+
       <div id="rouletteArea" class="roulette-area hidden" aria-label="רולטת בחירת שחקן">
         <div id="rouletteWheel" class="roulette-wheel"><div class="wheel-center">SPIN</div><div id="roulettePointer" class="wheel-pointer" aria-hidden="true"></div><div id="rouletteOverlay" class="roulette-overlay hidden"></div></div>
         <button id="spinBtn" class="primary-btn spin-btn">סובבו את הרולטה</button>
@@ -75,23 +91,7 @@
         </div>
       </div>
 
-      <div id="cardArea" class="card-area hidden">
-        <div class="card-flip">
-          <div class="card-top"><span id="cardType">אמת</span><span id="cardLevel">🧊 קרח</span></div>
-          <div id="questionText" class="question-text"></div>
-          <div class="card-bottom"><span id="questionCount">קלף 1</span><span>SPIN & DARE</span></div>
-        </div>
-        <div class="card-actions">
-          <button id="skipBtn" class="secondary-btn">דלג/י</button>
-          <button id="completeBtn" class="primary-btn">בוצע ✓</button>
-        </div>
-<div id="penaltyArea" class="penalty-area hidden">
-        <div class="penalty-icon">!</div><div class="eyebrow">PENALTY</div>
-        <h2>קיבלת קנס</h2><p>דילגת 3 פעמים. הגיע הזמן לאתגר.</p>
-        <div id="penaltyText" class="penalty-text"></div>
-        <div class="card-actions"><button id="penaltySkipBtn" class="secondary-btn">לא מבצע/ת</button><button id="penaltyDoneBtn" class="primary-btn">בוצע ✓</button></div>
-      </div>
-      </div>
+
 
       <div id="forcedDare" class="forced-dare hidden">
         <div class="force-icon">⚡</div><h2>נגמרו התירוצים.</h2><p>עכשיו חובה!</p>
