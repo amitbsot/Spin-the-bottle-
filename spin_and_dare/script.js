@@ -346,6 +346,10 @@ $("levelToggle").onclick=()=>{const p=active();p.level=p.level==="hot"?"chill":"
 function switchMode(){if(state.busy||state.duel||state.penalty)return;state.mode=state.mode==="turn"?"roulette":"turn";state.currentCard=null;$("questionText").textContent="";$("cardArea").classList.remove("card-visible");$("cardArea").classList.add("hidden");state.rouletteChosen=false;if(state.mode==="turn")state.current=state.fixedCursor;panel("choiceArea");if(state.cardStarted)$("cardArea").classList.remove("hidden");renderGame();}
 $("modeSwitch").onclick=switchMode;
 $("spinBtn").onclick=()=>{if(state.busy||state.mode!=="roulette")return;state.busy=true;$("spinBtn").disabled=true;const n=state.players.length,step=360/n;let opts=state.players.map((_,i)=>i);if(state.rouletteStreak>=2)opts=opts.filter(i=>i!==state.lastRoulette);const pick=opts[Math.floor(Math.random()*opts.length)],center=pick*step+step/2,cur=((state.rouletteRotation%360)+360)%360,delta=(center-cur+360)%360,final=state.rouletteRotation+1440+delta;const pointer=$("roulettePointer");pointer.style.transition="transform 4.8s cubic-bezier(.10,.72,.12,1)";pointer.style.transform="rotate("+final+"deg)";state.rouletteRotation=final;setTimeout(()=>{state.busy=false;$("spinBtn").disabled=false;state.rouletteStreak=pick===state.lastRoulette?state.rouletteStreak+1:1;state.lastRoulette=pick;state.current=pick;state.fixedCursor=pick;state.rouletteChosen=true;showTurnAnnouncement(state.players[pick].name);renderGame();},4900);};
+function formatDareForGroup(question){
+  if(state.players.length<=2)return question;
+  return "בחרו אדם אחד שיושב מולכם, לימינכם או לשמאלכם. הוא או היא יהיו בני הזוג שלכם למשימה: "+question;
+}
 function getDeck(p,type){
   const levels=p.level==="hot"?["hot","chill"]:["chill"];
   const source=l=>type==="truth"?(l==="hot"?truthHotList:truthChillList):(l==="hot"?dareHotList:dareChillList);
@@ -403,6 +407,23 @@ function closeModal(){$("modal").classList.add("hidden");}$("closeModal").onclic
 $("instructionsBtn").onclick=()=>{$("modalTitle").textContent="איך משחקים?";$("modalBody").innerHTML="<ul><li>בוחרים אמת או חובה. הכרטיס נשאר במקומו; בוצע או דילוג מסירים רק את הטקסט.</li><li>כל שחקן יכול לעבור בין קרח 🧊 לאש 🔥 בכל שלב.</li><li>אחרי 10 חובות שהושלמו בקרח תופיע הצעה לעבור לאש.</li><li>קלפים שהושלמו לא חוזרים לאותו שחקן עד איפוס המאגר; קלפים שדולגו נשארים זמינים.</li><li>אחרי שלושה דילוגים מופיע אתגר קנס כשכבה על הכרטיס. ביצוע או סירוב מאפסים את מונה הדילוגים.</li><li>כששני שחקנים מגיעים לארבע חובות מוצלחות, נפתח דו־קרב ביניהם. המנצח קובע את החובה של המפסיד.</li><li>אפשר להחליף בין תורות לרולטה בכפתור העליון.</li></ul>";$("modal").classList.remove("hidden");};
 renderPlayersEditor();
 
-// Horizontal swipe switches between turn order and roulette.
-$("gameScreen").addEventListener("touchstart",e=>{if(e.touches.length!==1)return;touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;},{passive:true});
-$("gameScreen").addEventListener("touchend",e=>{if(e.changedTouches.length!==1||state.busy||state.duel||state.penalty)return;const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;if(e.target.closest("button,input,.card-area,.modal"))return;switchMode();},{passive:true});
+// Horizontal swipe is available in the visibly marked guide only.
+function animateModeStage(){
+  const targets=state.mode==="roulette"?[$("rouletteArea"),$("choiceArea")]:[$("choiceArea")];
+  targets.forEach(el=>{
+    if(!el||el.classList.contains("hidden"))return;
+    el.classList.remove("mode-stage-enter");
+    void el.offsetWidth;
+    el.classList.add("mode-stage-enter");
+    setTimeout(()=>el.classList.remove("mode-stage-enter"),550);
+  });
+}
+const swipeGuide=$("modeSwipeGuide");
+swipeGuide.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;},{passive:true});
+swipeGuide.addEventListener("touchend",e=>{
+  if(e.changedTouches.length!==1||state.busy||state.duel||state.penalty)return;
+  const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;
+  if(Math.abs(dx)<35||Math.abs(dx)<Math.abs(dy)*1.2)return;
+  switchMode();
+  animateModeStage();
+},{passive:true});
