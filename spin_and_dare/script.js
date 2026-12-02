@@ -346,10 +346,6 @@ $("levelToggle").onclick=()=>{const p=active();p.level=p.level==="hot"?"chill":"
 function switchMode(){if(state.busy||state.duel||state.penalty)return;state.mode=state.mode==="turn"?"roulette":"turn";state.currentCard=null;$("questionText").textContent="";$("cardArea").classList.remove("card-visible");$("cardArea").classList.add("hidden");state.rouletteChosen=false;if(state.mode==="turn")state.current=state.fixedCursor;panel("choiceArea");if(state.cardStarted)$("cardArea").classList.remove("hidden");renderGame();}
 $("modeSwitch").onclick=switchMode;
 $("spinBtn").onclick=()=>{if(state.busy||state.mode!=="roulette")return;state.busy=true;$("spinBtn").disabled=true;const n=state.players.length,step=360/n;let opts=state.players.map((_,i)=>i);if(state.rouletteStreak>=2)opts=opts.filter(i=>i!==state.lastRoulette);const pick=opts[Math.floor(Math.random()*opts.length)],center=pick*step+step/2,cur=((state.rouletteRotation%360)+360)%360,delta=(center-cur+360)%360,final=state.rouletteRotation+1440+delta;const pointer=$("roulettePointer");pointer.style.transition="transform 4.8s cubic-bezier(.10,.72,.12,1)";pointer.style.transform="rotate("+final+"deg)";state.rouletteRotation=final;setTimeout(()=>{state.busy=false;$("spinBtn").disabled=false;state.rouletteStreak=pick===state.lastRoulette?state.rouletteStreak+1:1;state.lastRoulette=pick;state.current=pick;state.fixedCursor=pick;state.rouletteChosen=true;showTurnAnnouncement(state.players[pick].name);renderGame();},4900);};
-function formatDareForGroup(question){
-  if(state.players.length<=2)return question;
-  return "בחרו אדם אחד שיושב מולכם, לימינכם או לשמאלכם. הוא או היא יהיו בני הזוג שלכם למשימה: "+question;
-}
 function getDeck(p,type){
   const levels=p.level==="hot"?["hot","chill"]:["chill"];
   const source=l=>type==="truth"?(l==="hot"?truthHotList:truthChillList):(l==="hot"?dareHotList:dareChillList);
@@ -364,7 +360,7 @@ function getDeck(p,type){
   }
   return pool;
 }
-function drawQuestion(type){if(state.busy||state.currentCard)return;const p=active();if(type==="truth"&&p.truthStreak>=6){panel("forcedDare");return;}const pool=getDeck(p,type);if(!pool.length)return;const x=pool[Math.floor(Math.random()*pool.length)];state.currentCard={type:type,question:x.q,level:x.level};p.shownCount++;$("cardType").textContent=type==="truth"?"אמת":"חובה";$("cardLevel").textContent=x.level==="hot"?"🔥 אש":"🧊 קרח";$("questionText").textContent=type==="dare"?formatDareForGroup(x.q):x.q;$("questionCount").textContent="קלף "+p.shownCount;state.cardStarted=true;panel("cardArea");$("cardArea").classList.remove("hidden");$("cardArea").classList.add("card-visible");}
+function drawQuestion(type){if(state.busy||state.currentCard)return;const p=active();if(type==="truth"&&p.truthStreak>=6){panel("forcedDare");return;}const pool=getDeck(p,type);if(!pool.length)return;const x=pool[Math.floor(Math.random()*pool.length)];state.currentCard={type:type,question:x.q,level:x.level};p.shownCount++;$("cardType").textContent=type==="truth"?"אמת":"חובה";$("cardLevel").textContent=x.level==="hot"?"🔥 אש":"🧊 קרח";$("questionText").textContent=x.q;$("questionCount").textContent="קלף "+p.shownCount;state.cardStarted=true;panel("cardArea");$("cardArea").classList.remove("hidden");$("cardArea").classList.add("card-visible");}
 $("truthBtn").onclick=()=>drawQuestion("truth");$("dareBtn").onclick=()=>drawQuestion("dare");$("forceDareBtn").onclick=()=>drawQuestion("dare");
 function clearCard(){state.currentCard=null;$("questionText").textContent="";$("cardArea").classList.remove("card-visible");$("cardArea").classList.add("hidden");}
 function nextAction(){if(state.mode==="turn"){state.fixedCursor=(state.fixedCursor+1)%state.players.length;state.current=state.fixedCursor;showTurnAnnouncement(active().name);}state.turnNumber++;state.rouletteChosen=false;panel("choiceArea");if(state.cardStarted)$("cardArea").classList.remove("hidden");renderGame();}
@@ -390,7 +386,7 @@ $("skipBtn").onclick=()=>{
   p.shownCount++;
   $("cardType").textContent=old.type==="truth"?"אמת":"חובה";
   $("cardLevel").textContent=next.level==="hot"?"🔥 אש":"🧊 קרח";
-  $("questionText").textContent=old.type==="dare"?formatDareForGroup(next.q):next.q;
+  $("questionText").textContent=next.q;
   $("questionCount").textContent="קלף "+p.shownCount;
   $("cardArea").classList.add("card-visible");
 };
