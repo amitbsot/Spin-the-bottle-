@@ -49,6 +49,7 @@
     </section>
 
     <section id="gameScreen" class="screen game-screen hidden">
+      <div id="turnAnnouncement" class="turn-announcement hidden" aria-live="polite"><span>התור של</span><strong id="turnAnnouncementName"></strong></div>
       <div class="game-topline">
         <button id="backBtn" class="ghost-btn">← הגדרות</button>
         <button id="modeSwitch" class="mode-switch" type="button" aria-label="החלפת שיטת בחירת שחקן">תורות · החלפה</button>
@@ -85,8 +86,8 @@
       <div id="choiceArea" class="choice-area">
         <div class="choice-title">מה בוחרים?</div>
         <div class="choice-buttons">
-          <button id="truthBtn" class="choice-btn truth-btn"><span>◉</span><b>אמת</b><small>לענות בכנות</small></button>
-          <button id="dareBtn" class="choice-btn dare-btn"><span>⚡</span><b>חובה</b><small>לעמוד באתגר</small></button>
+          <button id="truthBtn" class="choice-btn truth-btn"><b>אמת</b><small>לענות בכנות</small></button>
+          <button id="dareBtn" class="choice-btn dare-btn"><b>חובה</b><small>לעמוד באתגר</small></button>
         </div>
       </div>
 
