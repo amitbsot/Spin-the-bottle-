@@ -62,8 +62,9 @@
       </div>
 
       <div id="rouletteArea" class="roulette-area hidden" aria-label="רולטת בחירת שחקן">
-        <div class="wheel-pointer" aria-hidden="true">▼</div>
+        <div id="roulettePointer" class="wheel-pointer" aria-hidden="true"></div>
         <div id="rouletteWheel" class="roulette-wheel"><div class="wheel-center">SPIN</div></div>
+        <div id="rouletteOverlay" class="roulette-overlay hidden"></div>
         <button id="spinBtn" class="primary-btn spin-btn">סובבו את הרולטה</button>
       </div>
 
@@ -85,6 +86,12 @@
           <button id="skipBtn" class="secondary-btn">דלג/י</button>
           <button id="completeBtn" class="primary-btn">בוצע ✓</button>
         </div>
+<div id="penaltyArea" class="penalty-area hidden">
+        <div class="penalty-icon">!</div><div class="eyebrow">PENALTY</div>
+        <h2>קיבלת קנס</h2><p>דילגת 3 פעמים. הגיע הזמן לאתגר.</p>
+        <div id="penaltyText" class="penalty-text"></div>
+        <div class="card-actions"><button id="penaltySkipBtn" class="secondary-btn">לא מבצע/ת</button><button id="penaltyDoneBtn" class="primary-btn">בוצע ✓</button></div>
+      </div>
       </div>
 
       <div id="forcedDare" class="forced-dare hidden">
@@ -92,13 +99,7 @@
         <button id="forceDareBtn" class="primary-btn">חשפו את החובה</button>
       </div>
 
-      <div id="penaltyArea" class="penalty-area hidden">
-        <div class="penalty-icon">!</div><div class="eyebrow">PENALTY</div>
-        <h2>קיבלת קנס</h2><p>דילגת 3 פעמים. הגיע הזמן לאתגר.</p>
-        <div id="penaltyText" class="penalty-text"></div>
-        <div class="card-actions"><button id="penaltySkipBtn" class="secondary-btn">לא מבצע/ת</button><button id="penaltyDoneBtn" class="primary-btn">בוצע ✓</button></div>
-      </div>
-      <div id="duelArea" class="duel-area hidden">
+            <div id="duelArea" class="duel-area hidden">
         <div class="eyebrow">SPECIAL ROUND</div><h2>דו־קרב חובה</h2>
         <div class="duel-rules"><p>שני מתמודדים – משימה אחת!</p><p>הראשון שמבצע את המשימה ומכריז על עצמו מנצח.</p><p>המפסיד חייב לבצע חובה שהמנצח קובע.</p></div>
         <div id="duelNames" class="duel-names"></div>
