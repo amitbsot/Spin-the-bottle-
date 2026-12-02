@@ -1,278 +1,47 @@
-// הערה: אלה מערכי דוגמה. החליפו את התוכן שלהם בשאלות ובחובות המקוריות שלכם.
-// יש לשמור על שני מערכים שטוחים בלבד: truthList ו-dareList.
-const truthList = [
-  "מה הדבר שהכי קשה לך להודות בו בפני אנשים?",
-  "איזו מחשבה עוברת לך בראש לעיתים קרובות אבל כמעט אף פעם לא נאמרת בקול?",
-  "מתי בפעם האחרונה הרגשת משיכה מיידית למישהו?",
-  "מה הדבר הכי נועז שעשית בעקבות רגע של אומץ?",
-  "איזה סוד קטן עדיין לא סיפרת לאף אחד מהמשתתפים?"
-];
-
-const dareList = [
-  "בחרו משתתף והחזיקו איתו קשר עין במשך 30 שניות בלי לצחוק.",
-  "ספרו למשתתף אחר מה הרושם הראשוני שלכם ממנו.",
-  "תנו למשתתף אחר לבחור לכם שיר ורקדו לצליליו במשך חצי דקה.",
-  "לחצו ידיים עם משתתף אחר והמציאו לחיצת יד סודית.",
-  "בחרו משתתף ואמרו לו שלוש מחמאות כנות."
-];
-
-const COLORS = ["#f05b83","#4e8cf5","#a06cf5","#20b8a9","#f3a642","#e16bc4","#8bbd52","#e06a4e","#6ec6d9","#bb8bff"];
-const state = {
-  players: [], current: 0, fixedCursor: 0, turnNumber: 1, mode: "turn",
-  lastRoulette: null, rouletteStreak: 0, rouletteReady: false, currentCard: null, currentChoice: null,
-  pendingForcedDare: false, duel: null, duelEligible: [], duelPending: false,
-  selectedStartLevel: "chill", penalty: null
-};
-
-const $ = id => document.getElementById(id);
-let playerCount = 4;
-let selectedMode = "turn";
-let touchStartX = 0;
-
-function makePlayer(name, index, level) {
-  return {
-    id: index, name, color: COLORS[index % COLORS.length], level,
-    truthStreak: 0, chillDareStreak: 0, skips: 0, completedDares: 0,
-    duelProgress: 0, completed: { truth: { chill: [], hot: [] }, dare: { chill: [], hot: [] } },
-    skipped: { truth: { chill: [], hot: [] }, dare: { chill: [], hot: [] } },
-    shownCount: 0
-  };
-}
-function unique(list){ return [...new Set(list.map(x => String(x).trim()).filter(Boolean))]; }
-function renderPlayersEditor(){
-  $("playerCount").textContent = playerCount;
-  $("playersEditor").innerHTML = Array.from({length:playerCount},(_,i)=>`
-    <label class="player-input"><i style="background:${COLORS[i%COLORS.length]}"></i>
-    <input maxlength="18" data-player-name="${i}" value="${state.players[i]?.name || `שחקן ${i+1}`}" aria-label="שם שחקן ${i+1}"></label>`).join("");
-}
-function chooseOption(selector, attr, value){
-  document.querySelectorAll(selector).forEach(el=>el.classList.toggle("selected",el.dataset[attr]===value));
-}
-$("countMinus").onclick=()=>{playerCount=Math.max(2,playerCount-1);renderPlayersEditor()};
-$("countPlus").onclick=()=>{playerCount=Math.min(10,playerCount+1);renderPlayersEditor()};
-document.querySelectorAll("[data-start-level]").forEach(b=>b.onclick=()=>{state.selectedStartLevel=b.dataset.startLevel;chooseOption(".level-option","startLevel",state.selectedStartLevel)});
-document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{selectedMode=b.dataset.mode;chooseOption(".mode-option","mode",selectedMode)});
-renderPlayersEditor();
-
-$("startBtn").onclick=()=>{
-  const names=[...document.querySelectorAll("[data-player-name]")].map((el,i)=>el.value.trim()||`שחקן ${i+1}`);
-  state.players=names.map((n,i)=>makePlayer(n,i,state.selectedStartLevel));
-  state.current=0;state.fixedCursor=0;state.turnNumber=1;state.mode=selectedMode;
-  state.lastRoulette=null;state.rouletteStreak=0;state.rouletteReady=false;state.currentCard=null;state.duel=null;state.duelEligible=[];state.duelPending=false;
-  $("setupScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");
-  renderGame();
-};
-$("backBtn").onclick=()=>{$("gameScreen").classList.add("hidden");$("setupScreen").classList.remove("hidden")};
-
-function active(){return state.players[state.current]}
-function renderGame(){
-  const p=active();
-  $("activePlayerName").textContent=p.name;
-  $("activeDot").style.setProperty("--player-color",p.color);
-  $("activeDot").style.background=p.color;
-  $("activePlayer").style?.setProperty("--player-color",p.color);
-  $("levelToggle").className=`level-toggle ${p.level}`;
-  $("levelIcon").textContent=p.level==="hot"?"🔥":"🧊";
-  $("levelText").textContent=p.level==="hot"?"אש":"קרח";
-  $("modeBadge").textContent=state.mode==="turn"?"סדר תורות":"רולטה";
-  $("turnCount").textContent=`תור ${state.turnNumber}`;
-  $("playerStrip").innerHTML=state.players.map((pl,i)=>`<span class="player-chip ${i===state.current?"active":""}" style="--chip:${pl.color}">${pl.name}</span>`).join("");
-  const showWheel = state.mode === "roulette" && !state.rouletteReady;
-  $("rouletteArea").classList.toggle("hidden", !showWheel);
-  $("choiceArea").classList.toggle("hidden", showWheel);
-  const step = 360 / state.players.length;
-  $("rouletteWheel").style.background = `conic-gradient(${state.players.map((pl,i)=>`${pl.color} ${i*step}deg ${(i+1)*step}deg`).join(",")})`;
-  $("truthBtn").disabled=p.truthStreak>=6;
-  $("truthBtn").style.opacity=p.truthStreak>=6?".35":"1";
-  hidePanels();
-}
-function hidePanels(){
-  ["cardArea","forcedDare","penaltyArea","duelArea"].forEach(id=>$(id).classList.add("hidden"));
-  const showWheel = state.mode === "roulette" && !state.rouletteReady;
-  $("choiceArea").classList.toggle("hidden", showWheel);
-  $("rouletteArea").classList.toggle("hidden", !showWheel);
-}
-$("levelToggle").onclick=()=>{
-  const p=active();
-  p.level=p.level==="chill"?"hot":"chill";
-  if(p.level==="chill")p.chillDareStreak=0;
-  state.currentCard=null;
-  hidePanels();
-  renderGame();
-  if(state.mode==="turn")$("choiceArea").classList.remove("hidden");
-};
-function switchMode(){
-  state.mode=state.mode==="turn"?"roulette":"turn";
-  state.rouletteReady=false;
-  state.currentCard=null;hidePanels();renderGame();
-}
-$("gameScreen").addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0].screenX},{passive:true});
-$("gameScreen").addEventListener("touchend",e=>{const dx=e.changedTouches[0].screenX-touchStartX;if(Math.abs(dx)>90)switchMode()},{passive:true});
-$("gameScreen").addEventListener("mousedown",e=>{touchStartX=e.screenX});
-$("gameScreen").addEventListener("mouseup",e=>{const dx=e.screenX-touchStartX;if(Math.abs(dx)>150)switchMode()});
-
-function getDeck(p,type){
-  const list=unique(type==="truth"?truthList:dareList);
-  const completed=p.completed[type][p.level];
-  const skipped=p.skipped[type][p.level];
-  let pool=list.filter(q=>!completed.includes(q));
-  // שאלות שדולגו נשארות זמינות; הן נבחרות אחרי שאלות שטרם הוצגו.
-  const fresh=pool.filter(q=>!skipped.includes(q));
-  if(fresh.length)return {pool:fresh,reset:false};
-  if(pool.length)return {pool,reset:false};
-  p.completed[type][p.level]=[];
-  p.skipped[type][p.level]=[];
-  return {pool:list,reset:true};
-}
-function drawQuestion(type){
-  const p=active();
-  if(type==="truth"&&p.truthStreak>=6){showForcedDare();return}
-  const deck=getDeck(p,type);
-  const question=deck.pool[Math.floor(Math.random()*deck.pool.length)];
-  state.currentChoice=type;
-  state.currentCard={type,question,level:p.level};
-  p.shownCount++;
-  $("choiceArea").classList.add("hidden");$("rouletteArea").classList.add("hidden");$("forcedDare").classList.add("hidden");
-  $("cardArea").classList.remove("hidden");
-  $("cardType").textContent=type==="truth"?"אמת":"חובה";
-  $("cardLevel").textContent=p.level==="hot"?"🔥 אש":"🧊 קרח";
-  $("questionText").textContent=question;
-  $("questionCount").textContent=`קלף ${p.shownCount}`;
-  $("cardArea").scrollIntoView({behavior:"smooth",block:"center"});
-}
-$("truthBtn").onclick=()=>drawQuestion("truth");
-$("dareBtn").onclick=()=>drawQuestion("dare");
-$("forceDareBtn").onclick=()=>drawQuestion("dare");
-function showForcedDare(){
-  $("choiceArea").classList.add("hidden");$("forcedDare").classList.remove("hidden");
-}
-function showChoice(){hidePanels();if(state.mode==="roulette")$("rouletteArea").classList.remove("hidden");else $("choiceArea").classList.remove("hidden")}
-function finishCard(completed){
-  const p=active(),c=state.currentCard;if(!c)return;
-  const list=p.completed[c.type][c.level], skipped=p.skipped[c.type][c.level];
-  if(completed){
-    if(!list.includes(c.question))list.push(c.question);
-    const si=skipped.indexOf(c.question);if(si>=0)skipped.splice(si,1);
-    if(c.type==="truth")p.truthStreak++;
-    else {
-      p.truthStreak=0;
-      if(c.level==="chill")p.chillDareStreak++;
-      else p.chillDareStreak=0;
-      p.completedDares++;p.duelProgress++;
-      checkDuelEligibility(p);
-    }
-  }else{
-    if(!skipped.includes(c.question))skipped.push(c.question);
-    p.skips++;p.truthStreak=0;
-    if(c.type==="dare")p.chillDareStreak=0;
-  }
-  state.currentCard=null;
-  if(!completed&&p.skips>=3){p.skips=0;showPenalty();return}
-  if(completed&&c.type==="truth"&&p.truthStreak>=6){showForcedDare();return}
-  if(completed&&c.type==="dare"&&c.level==="chill"&&p.chillDareStreak===10){
-    p.chillDareStreak=0;
-    showHotOffer();return;
-  }
-  if(state.duelPending){startDuel();return}
-  nextTurn();
-}
-$("completeBtn").onclick=()=>finishCard(true);
-$("skipBtn").onclick=()=>finishCard(false);
-
-function showHotOffer(){
-  $("modalTitle").textContent="🔥 הגיע הזמן להגביר את האש!";
-  $("modalBody").innerHTML=`השלמת 10 חובות ברצף במצב קרח. רוצה לעבור עכשיו למצב אש?`;
-  $("modal").classList.remove("hidden");
-  const old=$("modalBody").querySelector(".offer-actions");if(old)old.remove();
-  const actions=document.createElement("div");actions.className="offer-actions card-actions";
-  actions.innerHTML='<button class="secondary-btn" id="stayChill">נשאר/ת בקרח</button><button class="primary-btn" id="acceptHot">עובר/ת לאש 🔥</button>';
-  $("modalBody").appendChild(actions);
-  $("acceptHot").onclick=()=>{active().level="hot";closeModal();renderGame();nextTurn()};
-  $("stayChill").onclick=()=>{closeModal();nextTurn()};
-}
-function showPenalty(){
-  const p=active(),deck=unique(dareList),q=deck[Math.floor(Math.random()*deck.length)];
-  state.penalty={question:q};
-  $("choiceArea").classList.add("hidden");$("rouletteArea").classList.add("hidden");
-  $("penaltyText").textContent=q;$("penaltyArea").classList.remove("hidden");
-}
-function closePenalty(){state.penalty=null;$("penaltyArea").classList.add("hidden");if(state.duelPending)startDuel();else nextTurn()}
-$("penaltyDoneBtn").onclick=closePenalty;
-$("penaltySkipBtn").onclick=closePenalty;
-
-function checkDuelEligibility(p){
-  if(p.duelProgress>=4&&!state.duelEligible.includes(p.id)){
-    state.duelEligible.push(p.id);
-    if(state.duelEligible.length>=2)state.duelPending=true;
-  }
-}
-function startDuel(){
-  state.duelPending=false;
-  const eligible=state.duelEligible.filter(id=>state.players[id]);
-  if(eligible.length<2){nextTurn();return}
-  // הדו-קרב הוא תמיד בין שני השחקנים שהשלימו את הסף ראשונים.
-  const ids=eligible.slice(0,2),a=state.players[ids[0]],b=state.players[ids[1]];
-  state.duelEligible=state.duelEligible.filter(id=>!ids.includes(id));
-  a.duelProgress=0;b.duelProgress=0;
-  const pool=unique(dareList),task=pool[Math.floor(Math.random()*pool.length)];
-  state.duel={ids,task};
-  hidePanels();$("choiceArea").classList.add("hidden");$("rouletteArea").classList.add("hidden");
-  $("duelNames").innerHTML=ids.map(id=>`<span class="duel-name">${state.players[id].name}</span>`).join("");
-  $("duelTask").textContent=task;
-  $("duelWinnerButtons").innerHTML=ids.map(id=>`<button class="primary-btn" data-winner="${id}">${state.players[id].name} ניצח/ה</button>`).join("");
-  $("duelWinnerButtons").querySelectorAll("[data-winner]").forEach(btn=>btn.onclick=()=>declareWinner(Number(btn.dataset.winner)));
-  $("duelArea").classList.remove("hidden");
-}
-function declareWinner(winnerId){
-  state.duel.winner=winnerId;
-  $("championName").textContent=state.players[winnerId].name;
-  $("duelArea").classList.add("hidden");$("championOverlay").classList.remove("hidden");
-}
-$("finishDuelBtn").onclick=()=>{
-  $("championOverlay").classList.add("hidden");
-  state.duel=null;
-  nextTurn();
-};
-
-function nextTurn(){
-  state.rouletteReady=false;
-  if(state.mode==="turn"){
-    // הסמן של סדר התורות נשמר גם כשעוברים זמנית לרולטה.
-    state.fixedCursor=(state.fixedCursor+1)%state.players.length;
-    state.current=state.fixedCursor;
-  }
-  // ברולטה לא בוחרים אוטומטית: מציגים את הגלגל וממתינים ללחיצה על SPIN.
-  state.turnNumber++;
-  renderGame();
-}
-$("spinBtn").onclick=()=>{
-  const wheel=$("rouletteWheel");
-  const n=state.players.length;
-  let choices=state.players.map((_,i)=>i);
-  if(state.rouletteStreak>=2)choices=choices.filter(i=>i!==state.lastRoulette);
-  const pick=choices[Math.floor(Math.random()*choices.length)];
-  const degrees=1440+(360/n)*pick+(360/n/2);
-  wheel.style.transform=`rotate(${degrees}deg)`;
-  $("spinBtn").disabled=true;
-  setTimeout(()=>{
-    if(pick===state.lastRoulette)state.rouletteStreak++;else state.rouletteStreak=1;
-    state.lastRoulette=pick;state.current=pick;state.rouletteReady=true;
-    $("spinBtn").disabled=false;renderGame();
-  },3050);
-};
-
-function closeModal(){$("modal").classList.add("hidden")}
-$("closeModal").onclick=closeModal;
-$("instructionsBtn").onclick=()=>{
-  $("modalTitle").textContent="איך משחקים?";
-  $("modalBody").innerHTML=`<ul>
-  <li>כל שחקן בוחר אמת או חובה בתורו.</li>
-  <li>אפשר לעבור בין מצב קרח 🧊 למצב אש 🔥 בכל שלב, גם באמצע תור. החלפת מצב מבטלת את הקלף הנוכחי ומחזירה לבחירה.</li>
-  <li>10 חובות רצופות שבוצעו בקרח מציגות הצעה לעבור לאש. זו הצעה בלבד – המעבר זמין תמיד.</li>
-  <li>קלף שהושלם לא יחזור לאותו שחקן עד שכל המאגר שלו נוצל. קלף שדולג נשאר זמין להמשך.</li>
-  <li>אחרי שלושה דילוגים מופיע אתגר קנס. אפשר לבצע או לסרב; מונה הדילוגים מתאפס בכל מקרה.</li>
-  <li>ארבע חובות מוצלחות לכל אחד משני שחקנים מפעילות דו־קרב חובה ביניהם.</li>
-  <li>החלקה ימינה או שמאלה מחליפה בין סדר תורות לרולטה. ברולטה אותו שחקן לא ייבחר שלוש פעמים ברצף.</li></ul>`;
-  $("modal").classList.remove("hidden");
-};
+const truthList=["מה הדבר שהכי קשה לך להודות בו בפני אנשים?","איזו מחשבה עוברת לך בראש לעיתים קרובות אבל כמעט אף פעם לא נאמרת בקול?","מתי בפעם האחרונה הרגשת משיכה מיידית למישהו?","מה הדבר הכי נועז שעשית בעקבות רגע של אומץ?","איזה סוד קטן עדיין לא סיפרת לאף אחד מהמשתתפים?"];
+const dareList=["בחרו משתתף והחזיקו איתו קשר עין במשך 30 שניות בלי לצחוק.","ספרו למשתתף אחר מה הרושם הראשוני שלכם ממנו.","תנו למשתתף אחר לבחור לכם שיר ורקדו לצליליו במשך חצי דקה.","לחצו ידיים עם משתתף אחר והמציאו לחיצת יד סודית.","בחרו משתתף ואמרו לו שלוש מחמאות כנות."];
+const penaltyList=["בצעו ריקוד ניצחון מאולתר במשך 30 שניות.","תנו לשחקן אחר לבחור לכם כינוי עד סוף הסיבוב הבא.","ספרו סיפור מביך על עצמכם בלי להשמיט פרטים.","עשו חיקוי של אחד המשתתפים עד שמישהו מזהה את הדמות."];
+const COLORS=["#f05b83","#4e8cf5","#a06cf5","#20b8a9","#f3a642","#e16bc4","#8bbd52","#e06a4e","#6ec6d9","#bb8bff"];
+const state={players:[],current:0,fixedCursor:0,turnNumber:1,mode:"turn",lastRoulette:null,rouletteStreak:0,currentCard:null,duel:null,duelEligible:[],duelPending:false,selectedStartLevel:"chill",penalty:null,busy:false,rouletteRotation:0,rouletteChosen:false};
+const $=id=>document.getElementById(id);let playerCount=4,selectedMode="turn",touchX=0,touchY=0;
+const unique=a=>[...new Set(a.map(x=>String(x).trim()).filter(Boolean))];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function makePlayer(name,i,level){return{id:i,name:name,color:COLORS[i%COLORS.length],level:level,truthStreak:0,chillDareStreak:0,skips:0,completedDares:0,duelProgress:0,completed:{truth:{chill:[],hot:[]},dare:{chill:[],hot:[]}},skipped:{truth:{chill:[],hot:[]},dare:{chill:[],hot:[]}},shownCount:0};}
+function renderPlayersEditor(){$("playerCount").textContent=playerCount;$("playersEditor").innerHTML=Array.from({length:playerCount},(_,i)=>'<label class="player-input"><i style="background:'+COLORS[i%COLORS.length]+'"></i><input maxlength="18" data-player-name="'+i+'" value="'+esc(state.players[i]?.name||("שחקן "+(i+1)))+'" aria-label="שם שחקן '+(i+1)+'"></label>').join("");}
+function chooseOption(sel,key,val){document.querySelectorAll(sel).forEach(el=>el.classList.toggle("selected",el.dataset[key]===val));}
+$("countMinus").onclick=()=>{playerCount=Math.max(2,playerCount-1);renderPlayersEditor();};$("countPlus").onclick=()=>{playerCount=Math.min(10,playerCount+1);renderPlayersEditor();};
+document.querySelectorAll("[data-start-level]").forEach(b=>b.onclick=()=>{state.selectedStartLevel=b.dataset.startLevel;chooseOption(".level-option","startLevel",state.selectedStartLevel);});
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{selectedMode=b.dataset.mode;chooseOption(".mode-option","mode",selectedMode);});renderPlayersEditor();
+$("startBtn").onclick=()=>{const names=[...document.querySelectorAll("[data-player-name]")].map((e,i)=>e.value.trim()||("שחקן "+(i+1)));state.players=names.map((n,i)=>makePlayer(n,i,state.selectedStartLevel));state.current=0;state.fixedCursor=0;state.turnNumber=1;state.mode=selectedMode;state.lastRoulette=null;state.rouletteStreak=0;state.currentCard=null;state.duel=null;state.duelEligible=[];state.duelPending=false;state.rouletteRotation=0;state.rouletteChosen=false;$("setupScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");renderGame();};
+$("backBtn").onclick=()=>{$("gameScreen").classList.add("hidden");$("setupScreen").classList.remove("hidden");};
+function active(){return state.players[state.current];}
+function panel(id){["choiceArea","cardArea","forcedDare","penaltyArea","duelArea"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function editPlayer(i){const p=state.players[i];if(!p)return;const v=prompt("שם חדש לשחקן:",p.name);if(v===null)return;const n=v.trim().slice(0,18);if(!n)return;p.name=n;renderGame();if(state.duel)renderDuel();}
+$("editPlayerBtn").onclick=()=>editPlayer(state.current);
+function renderGame(){if(!state.players.length)return;const p=active();$("activePlayerName").textContent=p.name;$("activeDot").style.background=p.color;$("activePlayer").style.setProperty("--player-color",p.color);$("levelToggle").className="level-toggle "+p.level;$("levelToggle").innerHTML='<span class="toggle-track"><span>'+(p.level==="hot"?"🔥":"🧊")+'</span><span>'+(p.level==="hot"?"אש":"קרח")+'</span><i class="toggle-knob"></i></span>';$("modeBadge").textContent=state.mode==="turn"?"סדר תורות":"רולטה";$("modeSwitch").textContent=state.mode==="turn"?"תורות · מעבר לרולטה":"רולטה · מעבר לתורות";$("turnCount").textContent="תור "+state.turnNumber;$("playerStrip").innerHTML=state.players.map((pl,i)=>'<span class="player-chip '+(i===state.current?"active":"")+'" style="--chip:'+pl.color+'"><span>'+esc(pl.name)+'</span><button type="button" class="edit-chip" data-edit-player="'+i+'" aria-label="עריכת שחקן">✎</button></span>').join("");$("playerStrip").querySelectorAll("[data-edit-player]").forEach(b=>b.onclick=()=>editPlayer(Number(b.dataset.editPlayer)));$("truthBtn").disabled=p.truthStreak>=6;$("truthBtn").style.opacity=p.truthStreak>=6?".35":"1";$("rouletteArea").classList.toggle("hidden",state.mode!=="roulette");$("spinBtn").classList.toggle("hidden",state.mode!=="roulette"||state.rouletteChosen);$("choiceArea").classList.toggle("hidden",state.mode==="roulette"&&!state.rouletteChosen);if(state.mode==="roulette")renderWheel();}
+function renderWheel(){const w=$("rouletteWheel"),n=state.players.length;if(!w||!n)return;const step=360/n;w.style.background="conic-gradient("+state.players.map((p,i)=>p.color+" "+(i*step)+"deg "+((i+1)*step)+"deg").join(",")+")";w.querySelectorAll(".wheel-sector-label").forEach(e=>e.remove());state.players.forEach((p,i)=>{const el=document.createElement("span");el.className="wheel-sector-label";el.textContent=p.name;const a=i*step+step/2;el.style.transform="rotate("+a+"deg) translate(0,-"+(Math.min(130,Math.max(90,w.clientWidth*.37)))+"px) rotate(90deg)";w.appendChild(el);});}
+$("levelToggle").onclick=()=>{const p=active();p.level=p.level==="hot"?"chill":"hot";if(p.level==="chill")p.chillDareStreak=0;state.currentCard=null;$("questionText").textContent="";$("cardArea").classList.remove("card-visible");panel("choiceArea");renderGame();};
+function switchMode(){if(state.busy||state.duel||state.penalty)return;state.mode=state.mode==="turn"?"roulette":"turn";state.currentCard=null;state.rouletteChosen=false;if(state.mode==="turn")state.current=state.fixedCursor;panel("choiceArea");renderGame();}
+$("modeSwitch").onclick=switchMode;
+$("gameScreen").addEventListener("touchstart",e=>{if(e.target.closest("button,input,.modal,.card-area,.roulette-area"))return;touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY;},{passive:true});
+$("gameScreen").addEventListener("touchend",e=>{if(!touchX)return;const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;touchX=0;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.4)switchMode();},{passive:true});
+$("spinBtn").onclick=()=>{if(state.busy||state.mode!=="roulette")return;state.busy=true;$("spinBtn").disabled=true;const n=state.players.length,step=360/n;let opts=state.players.map((_,i)=>i);if(state.rouletteStreak>=2)opts=opts.filter(i=>i!==state.lastRoulette);const pick=opts[Math.floor(Math.random()*opts.length)],center=pick*step+step/2,cur=((state.rouletteRotation%360)+360)%360,delta=(center-cur+360)%360,final=state.rouletteRotation+1440+delta;const pointer=$("roulettePointer")||document.querySelector(".wheel-pointer");pointer.style.transition="transform 4.8s cubic-bezier(.10,.72,.12,1)";pointer.style.transform="rotate("+final+"deg)";state.rouletteRotation=final;setTimeout(()=>{state.busy=false;$("spinBtn").disabled=false;state.rouletteStreak=pick===state.lastRoulette?state.rouletteStreak+1:1;state.lastRoulette=pick;state.current=pick;state.fixedCursor=pick;state.rouletteChosen=true;$("rouletteOverlay").innerHTML="<strong>"+esc(state.players[pick].name)+"</strong><small>נבחר/ה לשחק עכשיו</small>";$("rouletteOverlay").classList.remove("hidden");renderGame();$("spinBtn").classList.add("hidden");$("choiceArea").classList.remove("hidden");},4900);};
+function getDeck(p,type){const levels=p.level==="hot"?["hot","chill"]:["chill"];let pool=[];levels.forEach(l=>{const all=unique(type==="truth"?truthList:dareList),done=p.completed[type][l],skip=p.skipped[type][l];pool.push(...all.filter(q=>!done.includes(q)&&!skip.includes(q)).map(q=>({q:q,level:l})));});if(p.level==="hot"&&pool.length){const hot=pool.filter(x=>x.level==="hot"),chill=pool.filter(x=>x.level==="chill");if(hot.length&&chill.length&&Math.random()<.25)return chill;if(hot.length)return hot;}if(pool.length)return pool;const l=p.level;p.completed[type][l]=[];return unique(type==="truth"?truthList:dareList).map(q=>({q:q,level:l}));}
+function drawQuestion(type){if(state.busy||state.currentCard)return;const p=active();if(type==="truth"&&p.truthStreak>=6){panel("forcedDare");return;}const pool=getDeck(p,type);if(!pool.length)return;const x=pool[Math.floor(Math.random()*pool.length)];state.currentCard={type:type,question:x.q,level:x.level};p.shownCount++;$("cardType").textContent=type==="truth"?"אמת":"חובה";$("cardLevel").textContent=x.level==="hot"?"🔥 אש":"🧊 קרח";$("questionText").textContent=x.q;$("questionCount").textContent="קלף "+p.shownCount;$("rouletteOverlay").classList.toggle("hidden",state.mode!=="roulette");panel("cardArea");$("cardArea").classList.add("card-visible");}
+$("truthBtn").onclick=()=>drawQuestion("truth");$("dareBtn").onclick=()=>drawQuestion("dare");$("forceDareBtn").onclick=()=>drawQuestion("dare");
+function clearCard(){state.currentCard=null;$("questionText").textContent="";$("cardArea").classList.remove("card-visible");}
+function nextAction(){if(state.mode==="turn"){state.fixedCursor=(state.fixedCursor+1)%state.players.length;state.current=state.fixedCursor;}state.turnNumber++;state.rouletteChosen=false;panel("choiceArea");renderGame();}
+function finishCard(done){if(state.busy||!state.currentCard)return;const p=active(),c=state.currentCard,arr=p.completed[c.type][c.level],sk=p.skipped[c.type][c.level];if(done){if(!arr.includes(c.question))arr.push(c.question);const i=sk.indexOf(c.question);if(i>=0)sk.splice(i,1);if(c.type==="truth")p.truthStreak++;else{p.truthStreak=0;if(c.level==="chill")p.chillDareStreak++;else p.chillDareStreak=0;p.completedDares++;p.duelProgress++;checkDuel(p);}}else{if(!sk.includes(c.question))sk.push(c.question);p.skips++;if(c.type==="dare")p.chillDareStreak=0;}clearCard();if(!done&&p.skips>=3){showPenalty();return;}if(done&&c.type==="truth"&&p.truthStreak>=6){panel("forcedDare");return;}if(done&&c.type==="dare"&&c.level==="chill"&&p.chillDareStreak>=10){p.chillDareStreak=0;showHotOffer();return;}if(state.duelPending){startDuel();return;}nextAction();}
+$("completeBtn").onclick=()=>finishCard(true);$("skipBtn").onclick=()=>finishCard(false);
+function showHotOffer(){$("modalTitle").textContent="🔥 מוכנים להגביר את האש?";$("modalBody").innerHTML="השלמת 10 חובות במצב קרח. אפשר להישאר בקרח או לעבור לאש.";const a=document.createElement("div");a.className="offer-actions card-actions";a.innerHTML='<button class="secondary-btn" id="stayChill">נשארים בקרח</button><button class="primary-btn" id="acceptHot">עוברים לאש 🔥</button>';$("modalBody").appendChild(a);$("modal").classList.remove("hidden");$("acceptHot").onclick=()=>{active().level="hot";closeModal();nextAction();};$("stayChill").onclick=()=>{closeModal();nextAction();};}
+function showPenalty(){const q=penaltyList[Math.floor(Math.random()*penaltyList.length)];state.penalty={question:q};$("penaltyText").textContent=q;$("cardArea").classList.remove("hidden");$("cardArea").classList.add("penalty-host");$("penaltyArea").classList.remove("hidden");$("penaltyArea").classList.add("overlay-penalty");}
+function closePenalty(){state.penalty=null;active().skips=0;$("penaltyArea").classList.add("hidden");$("penaltyArea").classList.remove("overlay-penalty");$("cardArea").classList.remove("penalty-host");if(state.duelPending)startDuel();else nextAction();}
+$("penaltyDoneBtn").onclick=closePenalty;$("penaltySkipBtn").onclick=closePenalty;
+function checkDuel(p){if(p.duelProgress>=4&&!state.duelEligible.includes(p.id)){state.duelEligible.push(p.id);if(state.duelEligible.length>=2)state.duelPending=true;}}
+function renderDuel(){if(!state.duel)return;$("duelNames").innerHTML=state.duel.ids.map(i=>'<span class="duel-name">'+esc(state.players[i].name)+'</span>').join("");$("duelWinnerButtons").innerHTML=state.duel.ids.map(i=>'<button class="primary-btn" data-winner="'+i+'">'+esc(state.players[i].name)+' ניצח/ה</button>').join("");$("duelWinnerButtons").querySelectorAll("[data-winner]").forEach(b=>b.onclick=()=>declareWinner(Number(b.dataset.winner)));}
+function startDuel(){state.duelPending=false;const ids=state.duelEligible.filter(i=>state.players[i]).slice(0,2);if(ids.length<2){nextAction();return;}state.duelEligible=state.duelEligible.filter(i=>!ids.includes(i));ids.forEach(i=>state.players[i].duelProgress=0);const pool=unique(dareList),task=pool[Math.floor(Math.random()*pool.length)];state.duel={ids:ids,task:task};$("duelTask").textContent=task;renderDuel();panel("duelArea");}
+function declareWinner(id){if(!state.duel||state.duel.winner!==undefined)return;state.duel.winner=id;$("championName").textContent=state.players[id].name;$("duelArea").classList.add("hidden");$("championOverlay").classList.remove("hidden");}
+$("finishDuelBtn").onclick=()=>{$("championOverlay").classList.add("hidden");state.duel=null;if(state.mode==="turn"){state.fixedCursor=(state.fixedCursor+1)%state.players.length;state.current=state.fixedCursor;}state.turnNumber++;state.rouletteChosen=false;panel("choiceArea");renderGame();};
+function closeModal(){$("modal").classList.add("hidden");}$("closeModal").onclick=closeModal;
+$("instructionsBtn").onclick=()=>{$("modalTitle").textContent="איך משחקים?";$("modalBody").innerHTML="<ul><li>בוחרים אמת או חובה. הכרטיס נשאר במקומו; בוצע או דילוג מסירים רק את הטקסט.</li><li>כל שחקן יכול לעבור בין קרח 🧊 לאש 🔥 בכל שלב.</li><li>אחרי 10 חובות שהושלמו בקרח תופיע הצעה לעבור לאש.</li><li>קלפים שהושלמו לא חוזרים לאותו שחקן עד איפוס המאגר; קלפים שדולגו נשארים זמינים.</li><li>אחרי שלושה דילוגים מופיע אתגר קנס כשכבה על הכרטיס. ביצוע או סירוב מאפסים את מונה הדילוגים.</li><li>כששני שחקנים מגיעים לארבע חובות מוצלחות, נפתח דו־קרב ביניהם. המנצח קובע את החובה של המפסיד.</li><li>אפשר להחליף בין תורות לרולטה בכפתור העליון.</li></ul>";$("modal").classList.remove("hidden");};
 renderPlayersEditor();
