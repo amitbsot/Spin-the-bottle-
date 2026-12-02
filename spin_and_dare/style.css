@@ -178,3 +178,11 @@ body.modal-open{overflow:hidden!important;position:fixed;width:100%;}
 .modal{position:fixed;inset:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:contain;touch-action:pan-y;}
 .modal-box{display:flex;flex-direction:column;max-height:calc(100dvh - 40px);min-height:0;overflow:hidden;}
 .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;}
+
+/* Compact choice buttons in fixed-turn mode */
+.game-screen:not(.roulette-mode) #choiceArea{padding:16px 20px}
+.game-screen:not(.roulette-mode) #choiceArea .choice-buttons{gap:10px}
+.game-screen:not(.roulette-mode) #choiceArea .choice-btn{min-height:88px;padding:10px;border-radius:15px;gap:3px}
+.game-screen:not(.roulette-mode) #choiceArea .choice-btn b{font-size:21px}
+.game-screen:not(.roulette-mode) #choiceArea .choice-btn small{font-size:11px}
+@media(max-width:600px){.game-screen:not(.roulette-mode) #choiceArea{padding:12px}.game-screen:not(.roulette-mode) #choiceArea .choice-btn{min-height:76px}}
