@@ -155,3 +155,20 @@ button:disabled{opacity:.5;cursor:wait;transform:none!important}
 .game-screen.roulette-mode #choiceArea .choice-btn b{font-size:19px}
 .game-screen.roulette-mode #spinBtn{margin:0 auto;display:block}
 .game-screen.roulette-mode #spinBtn.hidden{display:none}
+
+
+/* Clear swipe affordance and horizontal page-flip transition */
+.count-control{direction:ltr;width:max-content;max-width:100%;margin:16px auto 20px;justify-content:center;align-items:center;gap:22px}
+.count-control strong{display:grid;place-items:center;text-align:center;width:48px;min-width:48px;line-height:1}
+.count-control button{flex:0 0 38px}
+.mode-swipe-guide{display:flex;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:100%;margin:-15px auto 22px;padding:7px 14px;border:1px solid #ffffff18;border-radius:999px;background:linear-gradient(90deg,#ffffff08,#8b7cff12,#ffffff08);color:#aeb5d1;font-size:11px;cursor:grab;user-select:none;touch-action:pan-y}
+.page-flip-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:39px;height:26px;perspective:100px}
+.page-flip-icon i{position:absolute;top:2px;width:15px;height:21px;border:1px solid #a99aff;border-radius:3px;background:linear-gradient(135deg,#34375b,#1a1e36);box-shadow:0 2px 6px #0005}
+.page-flip-icon i:first-child{right:7px;transform-origin:left center;animation:hintPageFlip 1.8s ease-in-out infinite}
+.page-flip-icon i:nth-child(2){left:7px;border-color:#ff78ac;background:linear-gradient(135deg,#62304f,#241b36)}
+.page-flip-icon b{position:relative;z-index:2;color:#fff;font-size:17px;text-shadow:0 1px 5px #000}
+@keyframes hintPageFlip{0%,18%{transform:rotateY(0)}48%,68%{transform:rotateY(-65deg)}100%{transform:rotateY(0)}}
+.mode-stage-enter{animation:horizontalPageEnter .48s cubic-bezier(.2,.75,.25,1) both;transform-origin:right center;backface-visibility:hidden}
+@keyframes horizontalPageEnter{0%{opacity:.25;transform:perspective(900px) rotateY(-18deg) translateX(-22px)}65%{opacity:1;transform:perspective(900px) rotateY(5deg) translateX(3px)}100%{opacity:1;transform:perspective(900px) rotateY(0) translateX(0)}}
+@media(max-width:700px){.mode-swipe-guide{margin:-12px auto 18px;font-size:10px;padding:6px 11px}.mode-swipe-guide:active{cursor:grabbing}}
+@media(prefers-reduced-motion:reduce){.page-flip-icon i,.mode-stage-enter{animation:none!important}}
