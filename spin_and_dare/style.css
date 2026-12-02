@@ -172,3 +172,9 @@ button:disabled{opacity:.5;cursor:wait;transform:none!important}
 @keyframes horizontalPageEnter{0%{opacity:.25;transform:perspective(900px) rotateY(-18deg) translateX(-22px)}65%{opacity:1;transform:perspective(900px) rotateY(5deg) translateX(3px)}100%{opacity:1;transform:perspective(900px) rotateY(0) translateX(0)}}
 @media(max-width:700px){.mode-swipe-guide{margin:-12px auto 18px;font-size:10px;padding:6px 11px}.mode-swipe-guide:active{cursor:grabbing}}
 @media(prefers-reduced-motion:reduce){.page-flip-icon i,.mode-stage-enter{animation:none!important}}
+
+/* Keep background fixed while allowing the modal content to scroll independently. */
+body.modal-open{overflow:hidden!important;position:fixed;width:100%;}
+.modal{position:fixed;inset:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:contain;touch-action:pan-y;}
+.modal-box{display:flex;flex-direction:column;max-height:calc(100dvh - 40px);min-height:0;overflow:hidden;}
+.modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;}
