@@ -82,3 +82,10 @@ button:disabled{opacity:.5;cursor:wait;transform:none!important}
 .card-area:not(.card-visible) .question-text{visibility:hidden}
 .champion-decree{display:block!important;color:#ffd477!important;background:#ffd47712!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;border:1px solid #ffd47777;border-radius:16px;padding:16px 22px;font-size:clamp(20px,4vw,27px);font-weight:900;box-shadow:0 0 32px #ffba4c30}
 @media(max-width:700px){.wheel-pointer{width:46px!important;height:46px!important;margin:-23px 0 0 -23px!important}.wheel-pointer:before{top:-26px;border-left-width:11px;border-right-width:11px;border-bottom-width:29px}}
+
+.terms-consent{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px auto 0;color:#c9cce0;font-size:12px}
+.terms-consent label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.terms-consent input{width:15px;height:15px;accent-color:#a18aff;margin:0}
+.terms-link{border:0;background:none;color:#b7a8ff;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;padding:4px}
+.terms-link:hover{color:#fff}
+@media(max-width:480px){.terms-consent{gap:5px;flex-direction:column}}
