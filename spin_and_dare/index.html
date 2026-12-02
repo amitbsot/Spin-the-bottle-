@@ -50,18 +50,19 @@
     <section id="gameScreen" class="screen game-screen hidden">
       <div class="game-topline">
         <button id="backBtn" class="ghost-btn">← הגדרות</button>
-        <div id="modeBadge" class="mode-badge">תורות</div>
+        <button id="modeSwitch" class="mode-switch" type="button" aria-label="החלפת שיטת בחירת שחקן">תורות · החלפה</button>
         <div id="turnCount" class="turn-count">תור 1</div>
       </div>
       <div id="playerStrip" class="player-strip"></div>
       <div class="active-player" id="activePlayer">
         <div id="activeDot" class="active-dot"></div>
         <div><small>עכשיו משחק/ת</small><h2 id="activePlayerName">שחקן 1</h2></div>
-        <button id="levelToggle" class="level-toggle chill"><span id="levelIcon">🧊</span><span id="levelText">קרח</span><span class="toggle-arrows">↔</span></button>
+        <button id="editPlayerBtn" class="edit-player-btn" type="button" aria-label="עריכת שם השחקן">✎</button>
+        <button id="levelToggle" class="level-toggle chill" aria-label="החלפת מצב קרח או אש"><span id="levelIcon">🧊</span><span id="levelText">קרח</span><span class="toggle-arrows">↔</span></button>
       </div>
 
-      <div id="rouletteArea" class="roulette-area hidden">
-        <div class="wheel-pointer">▼</div>
+      <div id="rouletteArea" class="roulette-area hidden" aria-label="רולטת בחירת שחקן">
+        <div class="wheel-pointer" aria-hidden="true">▼</div>
         <div id="rouletteWheel" class="roulette-wheel"><div class="wheel-center">SPIN</div></div>
         <button id="spinBtn" class="primary-btn spin-btn">סובבו את הרולטה</button>
       </div>
@@ -107,7 +108,7 @@
       <div id="championOverlay" class="champion-overlay hidden">
         <div class="confetti">✦　✧　✦　✧　✦</div><div class="champion-kicker">THE CHAMPION</div>
         <h2>האלוף/ה!</h2><div id="championName" class="champion-name"></div>
-        <p>המנצח/ת קובע/ת את החובה של המפסיד/ה.</p>
+        <p class="champion-decree">המנצח/ת קובע/ת את החובה של המפסיד/ה!</p>
         <button id="finishDuelBtn" class="primary-btn">ממשיכים</button>
       </div>
       <div class="swipe-hint">החליקו ימינה או שמאלה כדי לעבור בין תורות לרולטה</div>
@@ -115,7 +116,7 @@
   </main>
 
   <div id="modal" class="modal hidden">
-    <div class="modal-box"><button id="closeModal" class="modal-close">×</button><div class="eyebrow">SPIN & DARE</div><h2 id="modalTitle">איך משחקים?</h2><div id="modalBody" class="modal-body"></div></div>
+    <div class="modal-box"><button id="closeModal" class="modal-close" aria-label="סגירה">×</button><div class="eyebrow">SPIN & DARE</div><h2 id="modalTitle">איך משחקים?</h2><div id="modalBody" class="modal-body"></div></div>
   </div>
   <script src="./script.js"></script>
 </body>
